@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.7.2 – 2026-12-10
+
+### Behoben
+- Ein Elementor-Popup auf der Startseite schloss sich, sobald im Banner auf „Alle akzeptieren“, „Alle ablehnen“ oder „Einstellungen“ geklickt wurde. Klicks im Banner zählen für das Popup nicht mehr als Klick daneben
+- Auf Smartphones (bis 640 px Breite) deckte der Banner ein mittiges Elementor-Popup zur Hälfte ab. Das Popup bleibt jetzt ausgeblendet, solange der Banner offen ist, und erscheint nach der Auswahl
+
 ## 7.7.1 – 2026-11-12
 
 ### Behoben
