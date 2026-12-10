@@ -324,12 +324,14 @@
 		var current = getConsent();
 		preset(current ? current.services : []);
 		root.hidden = false;
+		document.documentElement.classList.add("b83-cb-is-open");
 		if (reopen) reopen.hidden = true;
 		view(startView || "intro", noFocus);
 	}
 
 	function hideBanner() {
 		root.hidden = true;
+		document.documentElement.classList.remove("b83-cb-is-open");
 		if (reopen) reopen.hidden = false;
 	}
 
@@ -340,7 +342,14 @@
 	}
 
 	function bind() {
-		root.addEventListener("click", function (e) {
+		// Klicks im Banner schon in der Capture-Phase am window behandeln und dort
+		// beenden. Elementor-Popups (und ähnliche Dialoge) schließen sich über einen
+		// Capture-Listener am window bei jedem Klick außerhalb des Popups. Ohne das
+		// wäre das Popup nach „Alle akzeptieren“ sofort weg. Unser Listener wird beim
+		// Start registriert, also vor dem des Popups, und kommt damit zuerst dran.
+		window.addEventListener("click", function (e) {
+			if (!root.contains(e.target)) return;
+			e.stopPropagation();
 			var btn = e.target.closest("[data-b83-cb]");
 			if (btn) {
 				var a = btn.getAttribute("data-b83-cb");
@@ -357,7 +366,7 @@
 				more.setAttribute("aria-expanded", open ? "false" : "true");
 				if (panel) panel.hidden = open;
 			}
-		});
+		}, true);
 
 		root.addEventListener("change", function (e) {
 			var t = e.target;

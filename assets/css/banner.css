@@ -177,6 +177,13 @@ body .b83-cb-blocked .b83-cb-blocked__btn:focus-visible {
 #b83-cb .b83-cb__id { margin: 0 0 6px; font-size: 11.5px; color: var(--b83-cb-muted); }
 #b83-cb .b83-cb__id code { color: inherit; background: none; border: 0; padding: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
 
+/* Auf kleinen Bildschirmen deckt der Banner ein mittiges Popup (z. B. Elementor)
+ * zur Hälfte ab. Solange der Banner offen ist, bleibt das Popup unsichtbar und
+ * erscheint, sobald eine Auswahl getroffen wurde. */
+@media (max-width: 640px) {
+	html.b83-cb-is-open .elementor-popup-modal { visibility: hidden !important; }
+}
+
 /* Button zum erneuten Öffnen */
 #b83-cb-reopen,
 #b83-cb-reopen:hover,
