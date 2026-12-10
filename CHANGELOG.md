@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.7.3 – 2026-12-10
+
+### Behoben
+- Ein Elementor-Popup schloss sich weiterhin, sobald im Banner geklickt wurde, weil Elementor seinen Listener vor dem des Banners registriert. Der Banner registriert seinen Klick-Listener jetzt sofort beim Laden des Skripts und kommt damit zuerst dran. Auf Smartphones erscheint das Popup damit nach der Auswahl im Banner wie vorgesehen
+
 ## 7.7.2 – 2026-12-10
 
 ### Behoben
