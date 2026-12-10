@@ -341,33 +341,34 @@
 		}).map(function (b) { return b.getAttribute("data-b83-service"); });
 	}
 
-	function bind() {
-		// Klicks im Banner schon in der Capture-Phase am window behandeln und dort
-		// beenden. Elementor-Popups (und ähnliche Dialoge) schließen sich über einen
-		// Capture-Listener am window bei jedem Klick außerhalb des Popups. Ohne das
-		// wäre das Popup nach „Alle akzeptieren“ sofort weg. Unser Listener wird beim
-		// Start registriert, also vor dem des Popups, und kommt damit zuerst dran.
-		window.addEventListener("click", function (e) {
-			if (!root.contains(e.target)) return;
-			e.stopPropagation();
-			var btn = e.target.closest("[data-b83-cb]");
-			if (btn) {
-				var a = btn.getAttribute("data-b83-cb");
-				if (a === "accept") save(selectableIds(), "accept_all");
-				else if (a === "reject") save([], "reject_all");
-				else if (a === "save") save(selected(), "custom");
-				else if (a === "settings") view("settings");
-				return;
-			}
-			var more = e.target.closest(".b83-cb__more");
-			if (more) {
-				var panel = document.getElementById(more.getAttribute("aria-controls"));
-				var open = more.getAttribute("aria-expanded") === "true";
-				more.setAttribute("aria-expanded", open ? "false" : "true");
-				if (panel) panel.hidden = open;
-			}
-		}, true);
+	/**
+	 * Klicks im Banner. Wird schon beim Parsen des Skripts als Capture-Listener am
+	 * window registriert (siehe unten), nicht erst bei DOMContentLoaded.
+	 */
+	function onBannerClick(e) {
+		var box = document.getElementById("b83-cb");
+		if (!box || !box.contains(e.target)) return;
+		e.stopPropagation();
+		if (!root) return;
+		var btn = e.target.closest("[data-b83-cb]");
+		if (btn) {
+			var a = btn.getAttribute("data-b83-cb");
+			if (a === "accept") save(selectableIds(), "accept_all");
+			else if (a === "reject") save([], "reject_all");
+			else if (a === "save") save(selected(), "custom");
+			else if (a === "settings") view("settings");
+			return;
+		}
+		var more = e.target.closest(".b83-cb__more");
+		if (more) {
+			var panel = document.getElementById(more.getAttribute("aria-controls"));
+			var open = more.getAttribute("aria-expanded") === "true";
+			more.setAttribute("aria-expanded", open ? "false" : "true");
+			if (panel) panel.hidden = open;
+		}
+	}
 
+	function bind() {
 		root.addEventListener("change", function (e) {
 			var t = e.target;
 			if (t.hasAttribute("data-b83-cat")) {
@@ -430,6 +431,13 @@
 			showBanner("intro", true); // beim Seitenaufruf keinen Fokus stehlen
 		}
 	}
+
+	// Elementor-Popups (und ähnliche Dialoge) schließen sich über einen Capture-Listener
+	// am window bei jedem Klick außerhalb des Popups, auch bei Klicks in diesem Banner.
+	// Elementor startet über jQuery-ready und registriert diesen Listener vor jedem
+	// DOMContentLoaded-Handler dieses Skripts. Deshalb registrieren wir sofort beim
+	// Parsen, kommen so zuerst dran und beenden den Klick hier.
+	window.addEventListener("click", onBannerClick, true);
 
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 	else init();
